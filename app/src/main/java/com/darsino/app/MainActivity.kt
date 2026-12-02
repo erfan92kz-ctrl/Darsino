@@ -342,6 +342,7 @@ fun MainScreen(profile: Profile, onLogout: () -> Unit) {
             topBar = {
                 TopAppBar(
                     title = { Text("درسینو", fontFamily = DarsinoFont, color = Purple, fontSize = 24.sp) },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = if (ThemeState.dark) Color(0xFF121212) else Color.White),
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "منو", tint = Purple)
