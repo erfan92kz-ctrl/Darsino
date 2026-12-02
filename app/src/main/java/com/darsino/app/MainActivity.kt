@@ -299,16 +299,16 @@ fun EntryScreen(onLogin: (Profile) -> Unit) {
         Text("ورود بدون شناسه", fontWeight = FontWeight.Bold)
     }
 }
+                        Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = { studentRegister = true; studentMode = true },
+                colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Color.White),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp)
+            ) { Text("ثبت نام", fontWeight = FontWeight.Bold) }
         }
     }
 }
-Spacer(Modifier.height(12.dp))
-Button(
-    onClick = { studentRegister = true; studentMode = true },
-    colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Color.White),
-    shape = RoundedCornerShape(16.dp),
-    modifier = Modifier.fillMaxWidth().height(52.dp)
-) { Text("ثبت نام", fontWeight = FontWeight.Bold) }
 
 // ================= صفحه اصلی =================
 @OptIn(ExperimentalMaterial3Api::class)
