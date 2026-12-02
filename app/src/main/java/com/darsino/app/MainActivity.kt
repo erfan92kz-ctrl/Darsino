@@ -1,5 +1,11 @@
 package com.darsino.app
 
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -161,6 +167,9 @@ fun EntryScreen(onLogin: (Profile) -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    var studentMode by remember { mutableStateOf(false) }
+    var studentRegister by remember { mutableStateOf(false) }
+    if (studentMode) { StudentAuthScreen(onLogin = onLogin, onBack = { studentMode = false }, startRegister = studentRegister); return }
 
     LaunchedEffect(Unit) {
         logoAlpha.animateTo(1f, tween(400))
@@ -293,6 +302,13 @@ fun EntryScreen(onLogin: (Profile) -> Unit) {
         }
     }
 }
+Spacer(Modifier.height(12.dp))
+Button(
+    onClick = { studentRegister = true; studentMode = true },
+    colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Color.White),
+    shape = RoundedCornerShape(16.dp),
+    modifier = Modifier.fillMaxWidth().height(52.dp)
+) { Text("ثبت نام", fontWeight = FontWeight.Bold) }
 
 // ================= صفحه اصلی =================
 @OptIn(ExperimentalMaterial3Api::class)
@@ -987,4 +1003,82 @@ fun AppThemeBox(content: @Composable () -> Unit) {
             .fillMaxSize()
             .background(if (ThemeState.dark) Color(0xFF121212) else Color.White)
     ) { content() }
+}
+
+
+@Composable
+fun StudentAuthScreen(onLogin: (Profile) -> Unit, onBack: () -> Unit, startRegister: Boolean = false) {    val context = LocalContext.current
+    val prefs = context.getSharedPreferences("darsino_students", Context.MODE_PRIVATE)
+    var isRegister by remember { mutableStateOf(startRegister) }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.fillMaxSize().background(Color.White).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            if (isRegister) "ثبت نام دانش‌آموز" else "ورود دانش‌آموز",
+            fontWeight = FontWeight.Bold, color = Purple, fontSize = 22.sp
+        )
+        Spacer(Modifier.height(24.dp))
+        OutlinedTextField(
+            value = username,
+            onValueChange = { username = it },
+            label = { Text("نام کاربری") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("رمز عبور") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        if (message.isNotEmpty()) {
+            Text(message, color = Orange, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = {
+                val u = username.trim()
+                val p = password.trim()
+                if (u.isEmpty() || p.isEmpty()) {
+                    message = "نام کاربری و رمز را وارد کن"
+                } else if (isRegister) {
+                    if (prefs.contains("user_$u")) {
+                        message = "این نام کاربری قبلاً ثبت شده"
+                    } else {
+                        prefs.edit().putString("user_$u", p).putString("info_$u", "دانش‌آموز").apply()
+                        onLogin(Profile(u, "student", "دانش‌آموز"))
+                    }
+                } else {
+                    val saved = prefs.getString("user_$u", null)
+                    if (saved == null || saved != p) {
+                        message = "نام کاربری یا رمز اشتباه است"
+                    } else {
+                        onLogin(Profile(u, "student", prefs.getString("info_$u", "") ?: ""))
+                    }
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = Orange, contentColor = Color.Black),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) { Text(if (isRegister) "ثبت نام" else "ورود", fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            if (isRegister) "حساب داری؟ ورود" else "ثبت نام",
+            color = Purple,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.clickable { isRegister = !isRegister; message = "" }
+        )
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = onBack) { Text("بازگشت", color = Color.Gray) }
+    }
 }
