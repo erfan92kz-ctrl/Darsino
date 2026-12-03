@@ -306,6 +306,28 @@ fun EntryScreen(onLogin: (Profile) -> Unit) {
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) { Text("ثبت نام", fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.height(12.dp))
+
+Row(
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    modifier = Modifier.fillMaxWidth().padding(bottom = 120.dp)
+) {
+    OutlinedButton(
+        onClick = { },
+        border = BorderStroke(2.dp, Purple),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Purple),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.weight(1f).height(52.dp)
+    ) { Text("ورود دبیران", fontWeight = FontWeight.Bold) }
+
+    OutlinedButton(
+        onClick = { },
+        border = BorderStroke(2.dp, Purple),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Purple),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.weight(1f).height(52.dp)
+    ) { Text("ورود بدون شناسه", fontWeight = FontWeight.Bold) }
+}
         }
     }
 }
